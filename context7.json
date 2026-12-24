@@ -1,0 +1,11 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Quranpedia Quran API",
+  "description": "Free Quran API without an API key: text, translations, tafsir, search, and audio with the time of each word.",
+  "rules": [
+    "The API needs no key. Do not add authentication.",
+    "Show the Quran text exactly as the API gives it, with the font of FONT_URL. Do not write ayahs from memory and do not call normalize() on them.",
+    "Get a surah with a translation and audio in one request: surahAyahs(1, { translations: 'en', recitation: 10 }).",
+    "Every call returns { data, meta }. meta has the names of the books and the reciter: show the name of a book with its text."
+  ]
+}
