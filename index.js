@@ -39,21 +39,28 @@ export function createClient({ baseUrl = BASE_URL, fetch: request = (...args) =>
   }
 
   return {
-    surahs: (request) => get('/surahs', {}, request),
-    surah: (surah, request) => get(`/surahs/${surah}`, {}, request),
+    get,
+    surahs: (options, request) => get('/surahs', options, request),
+    surah: (surah, options, request) => get(`/surahs/${surah}`, options, request),
     surahAyahs: (surah, options, request) => get(`/surahs/${surah}/ayahs`, options, request),
     ayah: (key, options, request) => get(`/ayahs/${key}`, options, request),
     ayahs: (keys, options, request) => get('/ayahs', { keys, ...options }, request),
     randomAyah: (options, request) => get('/ayahs/random', options, request),
     ayahNumbering: (key, request) => get(`/ayahs/${key}/numbering`, {}, request),
-    juzs: (request) => get('/juzs', {}, request),
+    juzs: (options, request) => get('/juzs', options, request),
     juzAyahs: (juz, options, request) => get(`/juzs/${juz}/ayahs`, options, request),
     pageAyahs: (page, options, request) => get(`/pages/${page}/ayahs`, options, request),
+    mushafs: (request) => get('/mushafs', {}, request),
+    mushafAyahs: (mushaf, options, request) => get(`/mushafs/${mushaf}/ayahs`, options, request),
     search: (q, options, request) => get('/search', { q, ...options }, request),
+    searchRoot: (root, options, request) => get('/search', { root, ...options }, request),
     translations: (options, request) => get('/translations', options, request),
     tafsirs: (options, request) => get('/tafsirs', options, request),
     recitations: (options, request) => get('/recitations', options, request),
+    reciters: (options, request) => get('/reciters', options, request),
     surahRecitation: (recitation, surah, request) => get(`/recitations/${recitation}/surahs/${surah}`, {}, request),
+    surahRecitations: (recitation, request) => get(`/recitations/${recitation}/surahs`, {}, request),
+    changes: (since, request) => get('/changes', { since }, request),
   };
 }
 

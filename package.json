@@ -1,6 +1,6 @@
 {
   "name": "@quranpedia/api",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Quran API client: text, translations, tafsir and audio in one request. Free, no API key, no dependencies.",
   "keywords": [
     "quran",

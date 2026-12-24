@@ -28,16 +28,25 @@ Every call returns the answer of the API, unchanged: `{ data, meta }`.
 | `quran.randomAyah()` | a random ayah |
 | `quran.pageAyahs(604)`, `quran.juzAyahs(30)` | the ayahs of a page or a juz |
 | `quran.juzs()` | the juzs, and the start of each hizb and quarter |
+| `quran.mushafs()` | the mushafs: Hafs, Warsh, Qalun and four other riwayahs |
+| `quran.mushafAyahs('hafs', { translations: 'en' })` | all ayahs of a mushaf in one answer, for an offline app |
 | `quran.search('الرحمن')`, `quran.search('mercy', { translation: 'en' })` | the ayahs that have the words |
+| `quran.searchRoot('رحم')` | the ayahs that have a word of a root |
 | `quran.translations()`, `quran.tafsirs({ language: 'ar' })` | the books for a picker |
 | `quran.recitations()` | the reciters with one file for each ayah |
 | `quran.recitations({ files: 'surah' })` | the reciters with one file for each surah |
+| `quran.reciters()` | the reciters, each with their recitations |
 | `quran.surahRecitation(212, 67)` | the file of a surah, with the time of each ayah and word |
+| `quran.surahRecitations(212)` | all surahs of a recitation, with the time of each ayah |
 | `quran.ayahNumbering('1:1')` | the number of an ayah in the six counting systems |
+| `quran.changes('2026-12-25')` | what changed since a date, for an app that keeps the data |
+| `quran.get('/ayahs/2:255/books')` | any other path of the API: books, topics, fatwas, grammar of the words |
 
-Every call that returns ayahs takes `translations`, `tafsirs`, `recitation` and `footnotes`. A juz is too long for `tafsirs`. A book that has no text for an ayah is not in the list of that ayah.
+Every call that returns ayahs takes `translations`, `tafsirs`, `recitation`, `footnotes` and `words`. A juz and a whole mushaf are too long for `tafsirs`. A book that has no text for an ayah is not in the list of that ayah.
 
-One search box is enough: send what the user types with the `translation` of their language. If that translation does not have an Arabic word, the search continues in the Quran text. `meta.matched_in` says where the words are.
+`mushaf: 'warsh'` gives the text, the pages and the ayah numbers of another riwayah. Use the `font_woff2_url` of that mushaf, from `quran.mushafs()`.
+
+One search box is enough: when the user submits it, send the words with the `translation` of their language. If that translation does not have an Arabic word, the search continues in the Quran text. `meta.matched_in` says where the words are, and `matched_words` has the positions to highlight in `words(ayah.text)`.
 
 ## Show the text
 

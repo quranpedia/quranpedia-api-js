@@ -21,6 +21,17 @@ test('joins the keys of a list', async () => {
   assert.equal(urls[0], 'https://api.quranpedia.net/v2/ayahs?keys=2%3A255%2C112%3A1-4&recitation=10');
 });
 
+test('the calls for a mushaf, a root and any other path', async () => {
+  const { urls, fetch } = fake(...Array.from({ length: 5 }, () => answer(200, { data: [] })));
+  const quran = createClient({ fetch });
+  await quran.surahs({ mushaf: 'warsh' });
+  await quran.surahs();
+  await quran.mushafAyahs(4, { translations: 'en' });
+  await quran.searchRoot('abc', { page: 2 });
+  await quran.get('/books', { language: 'en', author: undefined });
+  assert.deepEqual(urls.map((url) => url.replace('https://api.quranpedia.net/v2', '')), ['/surahs?mushaf=warsh', '/surahs', '/mushafs/4/ayahs?translations=en', '/search?root=abc&page=2', '/books?language=en']);
+});
+
 test('returns the answer unchanged', async () => {
   const body = { data: { key: '1:1' }, meta: { translations: [{ id: 1947 }] } };
   assert.deepEqual(await createClient({ fetch: fake(answer(200, body)).fetch }).ayah('1:1'), body);
@@ -61,7 +72,7 @@ test('stops at once when the daily limit is reached', async () => {
 
 test('an aborted wait stops', async () => {
   const { fetch } = fake(answer(503, null, { 'Retry-After': '30' }));
-  await assert.rejects(createClient({ fetch }).surahs({ signal: AbortSignal.timeout(50) }), { name: 'TimeoutError' });
+  await assert.rejects(createClient({ fetch }).surahs({}, { signal: AbortSignal.timeout(50) }), { name: 'TimeoutError' });
 });
 
 test('against a real server', { skip: !process.env.QURANPEDIA_URL }, async () => {
@@ -90,7 +101,22 @@ test('against a real server', { skip: !process.env.QURANPEDIA_URL }, async () =>
   assert.ok((await quran.translations({ language: 'en' })).data.some((book) => book.is_default));
   assert.ok((await quran.tafsirs()).data.length);
 
+  assert.equal((await quran.mushafs()).data[0].riwayah, 'hafs');
+  const warsh = await quran.surahAyahs(1, { mushaf: 'warsh', translations: 'en' });
+  assert.equal(warsh.meta.mushaf.riwayah, 'warsh');
+  assert.equal(warsh.data[0].hafs_ayahs, '1:2');
+  assert.equal((await quran.mushafAyahs('hafs')).data.length, 6236);
+  assert.deepEqual((await quran.ayah('112:1', { words: true })).data.words.map((word) => word.text), words((await quran.ayah('112:1')).data.text));
+
+  const [found] = (await quran.search('الرحمن')).data;
+  assert.ok(found.matched_words.every((position) => words(found.text)[position - 1]));
+  assert.equal((await quran.searchRoot('رحم')).meta.matched_in, 'root');
+  assert.ok((await quran.changes('2026-12-01')).data.changed.books);
+  assert.ok((await quran.get('/ayahs/2:255/books')).data.length);
+
   const reciter = (await quran.recitations({ files: 'surah' })).data.find((recitation) => recitation.surahs.includes(67));
+  assert.equal((await quran.reciters()).data.find((row) => row.id === reciter.reciter_id).name_en, reciter.reciter_en);
+  assert.equal((await quran.surahRecitations(reciter.id)).data.find((file) => file.surah === 67).ayahs[0].key, '67:1');
   const { data: recitation } = await quran.surahRecitation(reciter.id, 67);
   const first = recitation.ayahs.find((ayah) => ayah.key === '67:1');
   assert.equal(first.words.at(-1).position, words((await quran.ayah('67:1')).data.text).length);
